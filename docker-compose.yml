@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: encurtador_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: senha123
+      POSTGRES_DB: encurtadordb
+    ports:
+      - "5433:5432" # Permite abrir no seu DBeaver via localhost:5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d encurtadordb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: encurtador_api
+    ports:
+      - "8080:8080" # Acessível em http://localhost:8080/swagger
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=encurtadordb;Username=admin;Password=senha123"
+    depends_on:
+      db:
+        condition: service_healthy # Só inicia a API depois que o Postgres estiver pronto
+
+volumes:
+  postgres_data:
