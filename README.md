@@ -1,6 +1,6 @@
 # 🔗 Encurtador de URL
 
-Uma aplicação completa para encurtamento de URLs desenvolvida com **ASP.NET Core Web API**, **Entity Framework Core** e **PostgreSQL**, contendo uma interface web simples para utilização da API e documentação automática com Swagger.
+Uma aplicação completa para encurtamento de URLs desenvolvida com **ASP.NET Core Web API**, **Entity Framework Core** e **PostgreSQL**, contendo uma interface web simples para utilização da API, documentação automática com Swagger e suporte completo a **Docker**.
 
 ---
 
@@ -13,11 +13,12 @@ Durante o desenvolvimento foram utilizados conceitos como:
 - ASP.NET Core Web API
 - Entity Framework Core
 - PostgreSQL
-- Migrations
+- Migrations (com aplicação automática via Docker)
 - DTOs (Data Transfer Objects)
 - Swagger / OpenAPI
-- User Secrets
+- User Secrets e Variáveis de Ambiente (`.env`)
 - Operações Assíncronas (Async/Await)
+- Containerização com Docker e Docker Compose
 - Front-End com HTML, CSS e JavaScript
 - Consumo de API utilizando Fetch API
 - Redirecionamento HTTP (302 Found)
@@ -29,9 +30,10 @@ A aplicação permite criar URLs encurtadas, consultar registros, atualizar info
 # Tecnologias Utilizadas
 
 - C#
-- ASP.NET Core 9
+- ASP.NET Core 10 (.NET 10)
 - Entity Framework Core
 - PostgreSQL
+- Docker & Docker Compose
 - Swagger (Swashbuckle)
 - HTML5
 - CSS3
@@ -51,6 +53,7 @@ A aplicação permite criar URLs encurtadas, consultar registros, atualizar info
 - ✅ Redirecionar automaticamente para a URL original
 - ✅ Interface Web para utilização da API
 - ✅ Documentação automática com Swagger
+- ✅ Ambiente isolado com Docker e PostgreSQL
 
 ---
 
@@ -65,7 +68,6 @@ A aplicação permite criar URLs encurtadas, consultar registros, atualizar info
 ## Swagger
 
 <img width="1912" height="947" alt="image" src="https://github.com/user-attachments/assets/81f1e9a8-c64a-4744-ad91-a3d7ccb08951" />
-
 
 ---
 
@@ -84,29 +86,22 @@ A aplicação permite criar URLs encurtadas, consultar registros, atualizar info
 
 # Interface Web
 
-Após iniciar a aplicação, basta acessar:
-
-```text
-http://localhost:5120
-```
-
 A página inicial permite:
 
 - Inserir uma URL
 - Gerar uma URL encurtada
 - Copiar a URL gerada para a área de transferência
 
+> **Nota sobre as portas:** Rodando via **Docker**, a aplicação responde em `http://localhost:8080`. Rodando localmente via **`dotnet run`**, ela responde em `http://localhost:5120`.
+
 ---
 
 # Documentação da API
 
-A documentação completa da API pode ser acessada através do Swagger:
+Todos os endpoints podem ser testados diretamente pelo navegador utilizando a interface do Swagger:
 
-```text
-http://localhost:5120/swagger
-```
-
-Todos os endpoints podem ser testados diretamente pelo navegador utilizando a interface do Swagger.
+- **Via Docker:** `http://localhost:8080/swagger`
+- **Via `dotnet run`:** `http://localhost:5120/swagger`
 
 ---
 
@@ -122,7 +117,7 @@ POST /api/ShortCutUrls
 
 ```json
 {
-    "url": "https://www.google.com"
+    "url": "[https://www.google.com](https://www.google.com)"
 }
 ```
 
@@ -131,7 +126,7 @@ POST /api/ShortCutUrls
 ```json
 {
     "shortCode": "abc123",
-    "shortUrl": "http://localhost:5120/r/abc123"
+    "shortUrl": "http://localhost:8080/r/abc123"
 }
 ```
 
@@ -139,25 +134,74 @@ POST /api/ShortCutUrls
 
 # Como Executar o Projeto
 
-## Clonar o repositório
+Você pode rodar a aplicação de duas formas: usando **Docker** (sem precisar instalar .NET ou PostgreSQL na máquina) ou **localmente**.
+
+## Opção 1: Com Docker e Docker Compose (Recomendado)
+
+### Pré-requisitos
+- [Docker](https://www.docker.com/) e Docker Compose instalados
+
+### 1. Clonar o repositório e entrar na pasta
 
 ```bash
-git clone https://github.com/GabrielMatoss/url-shortener-api.git
+git clone [https://github.com/GabrielMatoss/Encurtador-Url.git](https://github.com/GabrielMatoss/Encurtador-Url.git)
+cd Encurtador-Url
 ```
 
-## Entrar na pasta
+### 2. Configurar as variáveis de ambiente
+
+Copie o arquivo de exemplo `.env.example` para criar o seu `.env` local (edite as senhas se desejar):
 
 ```bash
-cd url-shortener-api
+cp .env.example .env
 ```
 
-## Restaurar dependências
+### 3. Subir os containers (API + PostgreSQL)
+
+```bash
+docker compose up -d --build
+```
+
+> As *migrations* do Entity Framework Core são aplicadas automaticamente na inicialização da API.
+
+Após iniciar, acesse:
+
+```text
+Aplicação:
+http://localhost:8080
+
+Swagger:
+http://localhost:8080/swagger
+```
+
+Para parar os containers e liberar memória:
+
+```bash
+docker compose down
+```
+
+---
+
+## Opção 2: Execução Local (Sem Docker)
+
+### Pré-requisitos
+- [.NET 10 SDK](https://dotnet.microsoft.com/)
+- PostgreSQL rodando localmente
+
+### 1. Clonar o repositório e entrar na pasta
+
+```bash
+git clone [https://github.com/GabrielMatoss/Encurtador-Url.git](https://github.com/GabrielMatoss/Encurtador-Url.git)
+cd Encurtador-Url
+```
+
+### 2. Restaurar dependências
 
 ```bash
 dotnet restore
 ```
 
-## Configurar User Secrets
+### 3. Configurar User Secrets
 
 Inicialize o User Secrets:
 
@@ -171,13 +215,13 @@ Configure sua string de conexão:
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=shortcuturls;Username=postgres;Password=SUA_SENHA"
 ```
 
-## Aplicar as Migrations
+### 4. Aplicar as Migrations
 
 ```bash
 dotnet ef database update
 ```
 
-## Executar a aplicação
+### 5. Executar a aplicação
 
 ```bash
 dotnet run
@@ -195,13 +239,13 @@ http://localhost:5120/swagger
 
 ---
 
-
 ### Este projeto foi desenvolvido para praticar:
 
 - Desenvolvimento de APIs REST
 - Comunicação entre Front-End e Back-End
 - Persistência de dados utilizando Entity Framework Core
 - Integração com PostgreSQL
+- Containerização de aplicações .NET e bancos de dados com Docker
 - Organização de projetos ASP.NET Core
 - Versionamento com Git
 - Documentação automática utilizando Swagger
