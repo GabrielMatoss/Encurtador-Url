@@ -16,7 +16,7 @@ Durante o desenvolvimento foram utilizados conceitos como:
 - Migrations (com aplicação automática via Docker)
 - DTOs (Data Transfer Objects)
 - Swagger / OpenAPI
-- User Secrets e Variáveis de Ambiente (`.env`)
+- User Secrets
 - Operações Assíncronas (Async/Await)
 - Containerização com Docker e Docker Compose
 - Front-End com HTML, CSS e JavaScript
@@ -148,15 +148,7 @@ git clone [https://github.com/GabrielMatoss/Encurtador-Url.git](https://github.c
 cd Encurtador-Url
 ```
 
-### 2. Configurar as variáveis de ambiente
-
-Copie o arquivo de exemplo `.env.example` para criar o seu `.env` local (edite as senhas se desejar):
-
-```bash
-cp .env.example .env
-```
-
-### 3. Subir os containers (API + PostgreSQL)
+### 2. Subir os containers (API + PostgreSQL)
 
 ```bash
 docker compose up -d --build
